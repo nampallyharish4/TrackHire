@@ -94,5 +94,12 @@ export const toDateInputValue = (dateString) => {
 
 export const isSafeExternalUrl = (url) => {
   if (!url || typeof url !== 'string') return false;
-  return /^https?:\/\/.+/i.test(url.trim());
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
 };

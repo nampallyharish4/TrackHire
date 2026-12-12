@@ -40,10 +40,19 @@ const workModeSchema = z.preprocess(
 );
 const statusSchema = z.enum(['Saved', 'Applied', 'Assessment', 'Interviewing', 'Offer', 'Rejected']);
 
+const isValidHttpUrl = (val) => {
+  try {
+    const parsed = new URL(val);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+};
+
 const optionalUrlSchema = z
   .string()
   .trim()
-  .refine((val) => val === '' || /^https?:\/\/.+/.test(val), {
+  .refine((val) => val === '' || isValidHttpUrl(val), {
     message: 'jobUrl must be a valid http/https URL or empty string',
   })
   .optional();
@@ -89,4 +98,9 @@ const updateApplicationSchema = z.object({
   statusNote: z.string().trim().max(500, 'Status note must be at most 500 characters').optional(),
 });
 
-module.exports = { createApplicationSchema, updateApplicationSchema };
+module.exports = {
+  createApplicationSchema,
+  updateApplicationSchema,
+  normalizeJobType,
+  normalizeWorkMode,
+};

@@ -40,6 +40,7 @@ const DashboardPage = () => {
   const [editingApp, setEditingApp] = useState(null);
   const [drawerApp, setDrawerApp] = useState(null);
   const [showDrawer, setShowDrawer] = useState(false);
+  const [busyFollowUpId, setBusyFollowUpId] = useState(null);
 
   const loadStats = useCallback(async () => {
     setLoading(true);
@@ -60,13 +61,42 @@ const DashboardPage = () => {
     }
   }, [user, loadStats]);
 
-  const handleViewApplication = async (appId) => {
+  const fetchApplicationById = async (appId, onLoaded) => {
     try {
       const res = await applicationsApi.getApplicationById(appId);
-      setDrawerApp(res.data.application);
-      setShowDrawer(true);
+      onLoaded(res.data.application);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not load application details');
+    }
+  };
+
+  const handleViewApplication = (appId) => {
+    fetchApplicationById(appId, (app) => {
+      setDrawerApp(app);
+      setShowDrawer(true);
+    });
+  };
+
+  const handleRescheduleFollowUp = (item) => {
+    setBusyFollowUpId(item._id);
+    fetchApplicationById(item._id, (app) => {
+      setEditingApp(app);
+      setShowModal(true);
+    }).finally(() => {
+      setBusyFollowUpId(null);
+    });
+  };
+
+  const handleMarkFollowedUp = async (item) => {
+    setBusyFollowUpId(item._id);
+    try {
+      await applicationsApi.updateApplication(item._id, { followUpDate: '' });
+      toast.success('Follow-up marked as complete');
+      await loadStats();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update follow-up');
+    } finally {
+      setBusyFollowUpId(null);
     }
   };
 
@@ -167,7 +197,13 @@ const DashboardPage = () => {
               <StatusChart stats={stats} />
             </div>
             <div className="lg:col-span-5">
-              <FollowUpPanel stats={stats} onViewApplication={handleViewApplication} />
+              <FollowUpPanel
+                stats={stats}
+                busyId={busyFollowUpId}
+                onViewApplication={handleViewApplication}
+                onMarkFollowedUp={handleMarkFollowedUp}
+                onReschedule={handleRescheduleFollowUp}
+              />
             </div>
           </div>
         </>

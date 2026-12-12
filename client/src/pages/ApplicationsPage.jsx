@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
-import { Eye, Pencil, Trash2, Plus, Search, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { Eye, Pencil, Trash2, Plus, Search, ChevronLeft, ChevronRight, RotateCcw, RefreshCw } from 'lucide-react';
 import { applicationsApi } from '../api/applications.api';
 import useDebounce from '../hooks/useDebounce';
 import {
@@ -18,6 +18,7 @@ const ApplicationsPage = () => {
   const [applications, setApplications] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: 10, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Filters & sorting
   const [search, setSearch] = useState('');
@@ -42,6 +43,7 @@ const ApplicationsPage = () => {
 
   const fetchApplications = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await applicationsApi.getApplications({
         search: debouncedSearch,
@@ -56,7 +58,9 @@ const ApplicationsPage = () => {
       setApplications(res.data.applications);
       setMeta(res.data.meta);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to fetch applications');
+      const message = err.response?.data?.message || 'Failed to fetch applications';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -99,6 +103,10 @@ const ApplicationsPage = () => {
     try {
       await applicationsApi.deleteApplication(appToDelete._id);
       toast.success('Application deleted');
+      if (drawerApp && drawerApp._id === appToDelete._id) {
+        setShowDrawer(false);
+        setDrawerApp(null);
+      }
       setShowDeleteModal(false);
       setAppToDelete(null);
       if (applications.length === 1 && page > 1) {
@@ -269,6 +277,23 @@ const ApplicationsPage = () => {
                 <div className="h-4 bg-slate-100 dark:bg-slate-800/70 rounded w-20 hidden sm:block" />
               </div>
             ))}
+          </div>
+        ) : error ? (
+          <div role="alert" className="py-12 px-6 text-center">
+            <p className="text-base font-semibold text-red-700 dark:text-red-300">
+              Unable to load applications
+            </p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={fetchApplications}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              Retry
+            </button>
           </div>
         ) : applications.length === 0 ? (
           <div className="py-16 px-6 text-center">

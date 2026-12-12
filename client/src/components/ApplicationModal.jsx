@@ -325,6 +325,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-950 border border-blue-200 dark:border-blue-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
+                {fieldErrors.statusNote && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.statusNote}</p>
+                )}
               </div>
             )}
 
@@ -344,6 +347,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={`${inputClass('appliedDate')} font-mono`}
                 />
+                {fieldErrors.appliedDate && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.appliedDate}</p>
+                )}
               </div>
 
               <div>
@@ -361,6 +367,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={`${inputClass('followUpDate')} font-mono`}
                 />
+                {fieldErrors.followUpDate && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.followUpDate}</p>
+                )}
               </div>
             </div>
 
@@ -381,6 +390,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={inputClass('location')}
                 />
+                {fieldErrors.location && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.location}</p>
+                )}
               </div>
 
               <div>
@@ -399,6 +411,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={inputClass('salaryRange')}
                 />
+                {fieldErrors.salaryRange && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.salaryRange}</p>
+                )}
               </div>
             </div>
 
@@ -419,6 +434,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={inputClass('source')}
                 />
+                {fieldErrors.source && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.source}</p>
+                )}
               </div>
 
               <div>
@@ -437,6 +455,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                   onChange={handleChange}
                   className={inputClass('resumeVersion')}
                 />
+                {fieldErrors.resumeVersion && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.resumeVersion}</p>
+                )}
               </div>
             </div>
 
@@ -477,6 +498,9 @@ const ApplicationModal = ({ show, onHide, onSuccess, application = null }) => {
                 onChange={handleChange}
                 className={inputClass('notes')}
               />
+              {fieldErrors.notes && (
+                <p className="mt-1 text-xs text-red-600 dark:text-red-400">{fieldErrors.notes}</p>
+              )}
             </div>
           </div>
 

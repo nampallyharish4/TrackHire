@@ -4,6 +4,14 @@ mongoose.set('bufferCommands', false);
 
 let dbConnected = false;
 
+mongoose.connection.on('connected', () => {
+  dbConnected = true;
+});
+
+mongoose.connection.on('disconnected', () => {
+  dbConnected = false;
+});
+
 const isDbConnected = () => dbConnected && mongoose.connection.readyState === 1;
 
 const connectDB = async () => {

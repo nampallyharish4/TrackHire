@@ -220,4 +220,34 @@ describe('Applications API (/api/applications)', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(fetchRes.status).toBe(404);
   });
+
+  it('returns 400 with field errors for missing required fields and malformed jobUrl', async () => {
+    const token = await registerAndGetToken('validate@example.com');
+
+    const missingRes = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ company: '', role: '' });
+
+    expect(missingRes.status).toBe(400);
+    expect(missingRes.body.success).toBe(false);
+    expect(missingRes.body.errors.map((e) => e.field)).toEqual(
+      expect.arrayContaining(['company', 'role'])
+    );
+
+    const badUrlRes = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        company: 'Acme',
+        role: 'SWE',
+        jobUrl: 'https://not a valid url',
+      });
+
+    expect(badUrlRes.status).toBe(400);
+    expect(badUrlRes.body.success).toBe(false);
+    expect(badUrlRes.body.errors).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: 'jobUrl' })])
+    );
+  });
 });

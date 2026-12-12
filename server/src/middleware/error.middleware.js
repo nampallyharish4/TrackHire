@@ -1,19 +1,17 @@
 const { ZodError } = require('zod');
 
 const errorMiddleware = (error, req, res, next) => {
-  let statusCode = error.statusCode || 500;
+  let statusCode = error.statusCode || error.status || 500;
   let message = error.message || 'Internal server error';
   let errors = Array.isArray(error.errors) ? error.errors : [];
 
   if (
     error.name === 'MongooseError'
     || error.name === 'MongoNetworkError'
+    || error.name === 'MongooseServerSelectionError'
     || (error.message && error.message.includes('buffering timed out'))
   ) {
-    console.warn('[TrackHire] Database offline — returning fallback response');
-    if (req.method === 'GET') {
-      return res.json(req.path.endsWith('s') || req.path.endsWith('s/') ? [] : {});
-    }
+    console.warn('[TrackHire] Database offline — returning 503 service unavailable');
     return res.status(503).json({
       success: false,
       message: 'Service temporarily unavailable (database offline)',
@@ -21,7 +19,11 @@ const errorMiddleware = (error, req, res, next) => {
     });
   }
 
-  if (error instanceof ZodError) {
+  if (error instanceof SyntaxError && error.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Invalid JSON request payload';
+    errors = [];
+  } else if (error instanceof ZodError) {
     statusCode = 400;
     message = 'Validation failed';
     errors = error.issues.map((issue) => ({

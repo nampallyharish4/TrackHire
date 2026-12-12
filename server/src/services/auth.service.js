@@ -36,7 +36,7 @@ const registerUser = async ({ name, email, password }) => {
     };
     state.users.push(user);
 
-    const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
+    const token = jwt.sign({ id: String(user._id) }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
     return { user: formatPublicUser(user), token };
   }
 
@@ -52,7 +52,7 @@ const registerUser = async ({ name, email, password }) => {
     passwordHash: hashedPassword,
   });
 
-  const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
+  const token = jwt.sign({ id: String(user._id) }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
   return { user: formatPublicUser(user.toObject()), token };
 };
 
@@ -70,7 +70,7 @@ const loginUser = async ({ email, password }) => {
       throw new AppError('Invalid email or password', 401);
     }
 
-    const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
+    const token = jwt.sign({ id: String(user._id) }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
     return { user: formatPublicUser(user), token };
   }
 
@@ -84,7 +84,7 @@ const loginUser = async ({ email, password }) => {
     throw new AppError('Invalid email or password', 401);
   }
 
-  const token = jwt.sign({ id: user._id }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
+  const token = jwt.sign({ id: String(user._id) }, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
   return { user: formatPublicUser(user.toObject()), token };
 };
 

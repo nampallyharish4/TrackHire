@@ -1,4 +1,9 @@
-require('dotenv').config();
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
 const mongoose = require('mongoose');
 const app = require('./app');
 const connectDB = require('./config/db');
@@ -10,7 +15,12 @@ const startServer = async () => {
     await connectDB();
     const port = process.env.PORT || 3000;
     const host = '0.0.0.0';
-    const server = app.listen(port, host, () => {
+    const server = app.listen(port, host, (error) => {
+      if (error) {
+        console.error(`Unable to start TrackHire API: ${error.message}`);
+        process.exitCode = 1;
+        return;
+      }
       console.log(`TrackHire server listening on http://${host}:${port}`);
     });
 

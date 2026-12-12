@@ -9,6 +9,7 @@ const {
   filterAndPaginateApplications,
   computeApplicationStats,
 } = require('../config/memoryStore');
+const { normalizeJobType, normalizeWorkMode } = require('../validators/application.validator');
 
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 const ALLOWED_SORT_FIELDS = new Set(['appliedDate', 'followUpDate', 'updatedAt']);
@@ -97,8 +98,8 @@ const getApplications = async (userId, query) => {
   const filter = { user: userId };
 
   if (status) filter.status = status;
-  if (jobType) filter.jobType = jobType;
-  if (workMode) filter.workMode = workMode;
+  if (jobType) filter.jobType = normalizeJobType(jobType);
+  if (workMode) filter.workMode = normalizeWorkMode(workMode);
 
   if (search) {
     const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -189,18 +190,28 @@ const updateApplication = async (userId, applicationId, payload) => {
     return application;
   }
 
+  const serializedHistory = Array.isArray(application.statusHistory)
+    ? application.statusHistory.map((entry) => ({
+        status: entry.status,
+        changedAt: entry.changedAt,
+        note: entry.note,
+      }))
+    : [];
+
   const updateDoc = {
     $set: {
       ...updateFields,
       status: updateFields.status !== undefined ? updateFields.status : application.status,
-      statusHistory: application.statusHistory,
+      statusHistory: serializedHistory,
     },
   };
 
-  if (shouldClearFollowUp || shouldClearJobUrl) {
-    updateDoc.$unset = {};
-    if (shouldClearFollowUp) updateDoc.$unset.followUpDate = '';
-    if (shouldClearJobUrl) updateDoc.$unset.jobUrl = '';
+  if (shouldClearJobUrl) {
+    updateDoc.$set.jobUrl = '';
+  }
+
+  if (shouldClearFollowUp) {
+    updateDoc.$unset = { followUpDate: '' };
   }
 
   const updatedApplication = await Application.findOneAndUpdate(

@@ -6,7 +6,7 @@ const applicationSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      indexed: true,
+      index: true,
     },
     company: {
       type: String,
@@ -32,6 +32,7 @@ const applicationSchema = new mongoose.Schema(
     },
     location: {
       type: String,
+      trim: true,
       maxlength: [100, 'Location must be at most 100 characters'],
     },
     status: {
@@ -48,21 +49,27 @@ const applicationSchema = new mongoose.Schema(
     },
     salaryRange: {
       type: String,
+      trim: true,
       maxlength: [60, 'Salary range must be at most 60 characters'],
     },
     source: {
       type: String,
+      trim: true,
       maxlength: [60, 'Source must be at most 60 characters'],
     },
     jobUrl: {
       type: String,
+      trim: true,
+      default: '',
     },
     resumeVersion: {
       type: String,
+      trim: true,
       maxlength: [80, 'Resume version must be at most 80 characters'],
     },
     notes: {
       type: String,
+      trim: true,
       maxlength: [2000, 'Notes must be at most 2000 characters'],
     },
     statusHistory: [
