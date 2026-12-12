@@ -1,21 +1,24 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Spinner } from 'react-bootstrap'; // or use a custom spinner
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  const navigate = useNavigate();
-  const [hasCheckedAuth, setHasCheckedAuth] = useState(false);
 
-  // Wait for auth state to be ready
-  if (loading && !hasCheckedAuth) {
-    return null; // or a loading spinner
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
+        <div
+          className="w-7 h-7 border-2 border-slate-200 dark:border-slate-700 border-t-slate-900 dark:border-t-slate-100 rounded-full animate-spin"
+          role="status"
+          aria-label="Checking session"
+        />
+        <span className="text-sm">Verifying session...</span>
+      </div>
+    );
   }
 
   if (!user) {
-    navigate('/login');
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   return children;

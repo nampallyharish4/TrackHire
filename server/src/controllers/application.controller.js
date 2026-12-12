@@ -1,87 +1,62 @@
+const asyncHandler = require('../utils/asyncHandler');
 const applicationService = require('../services/application.service');
 
-const createApplication = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    const application = await applicationService.createApplication(userId, req.body);
-    res.status(201).json({
-      success: true,
-      message: 'Application created successfully',
-      data: { applicationId: application._id },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const createApplication = asyncHandler(async (req, res) => {
+  const application = await applicationService.createApplication(req.user.id, req.body);
+  res.status(201).json({
+    success: true,
+    message: 'Application created successfully',
+    data: { application, applicationId: application._id },
+  });
+});
 
-const getApplications = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    const { applications, meta } = await applicationService.getApplications(userId, req.query);
-    res.status(200).json({
-      success: true,
-      message: 'Applications retrieved successfully',
-      data: { applications, meta },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const getApplications = asyncHandler(async (req, res) => {
+  const { applications, meta } = await applicationService.getApplications(req.user.id, req.query);
+  res.status(200).json({
+    success: true,
+    message: 'Applications retrieved successfully',
+    data: { applications, meta },
+  });
+});
 
-const getApplicationById = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    const application = await applicationService.getApplicationById(userId, req.params.id);
-    res.status(200).json({
-      success: true,
-      message: 'Application retrieved successfully',
-      data: { application },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const getApplicationById = asyncHandler(async (req, res) => {
+  const application = await applicationService.getApplicationById(req.user.id, req.params.id);
+  res.status(200).json({
+    success: true,
+    message: 'Application retrieved successfully',
+    data: { application },
+  });
+});
 
-const updateApplication = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    const application = await applicationService.updateApplication(userId, req.params.id, req.body);
-    res.status(200).json({
-      success: true,
-      message: 'Application updated successfully',
-      data: { application },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const updateApplication = asyncHandler(async (req, res) => {
+  const application = await applicationService.updateApplication(
+    req.user.id,
+    req.params.id,
+    req.body
+  );
+  res.status(200).json({
+    success: true,
+    message: 'Application updated successfully',
+    data: { application },
+  });
+});
 
-const deleteApplication = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    await applicationService.deleteApplication(userId, req.params.id);
-    res.status(200).json({
-      success: true,
-      message: 'Application deleted successfully',
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const deleteApplication = asyncHandler(async (req, res) => {
+  await applicationService.deleteApplication(req.user.id, req.params.id);
+  res.status(200).json({
+    success: true,
+    message: 'Application deleted successfully',
+  });
+});
 
-const getApplicationStats = async (req, res, next) => {
-  try {
-    const { userId } = req.user;
-    const stats = await applicationService.getApplicationStats(userId);
-    res.status(200).json({
-      success: true,
-      message: 'Application statistics retrieved successfully',
-      data: stats,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+const getApplicationStats = asyncHandler(async (req, res) => {
+  const stats = await applicationService.getApplicationStats(req.user.id);
+  res.status(200).json({
+    success: true,
+    message: 'Application statistics retrieved successfully',
+    data: stats,
+  });
+});
 
 module.exports = {
   createApplication,

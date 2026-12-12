@@ -5,6 +5,22 @@ const errorMiddleware = (error, req, res, next) => {
   let message = error.message || 'Internal server error';
   let errors = Array.isArray(error.errors) ? error.errors : [];
 
+  if (
+    error.name === 'MongooseError'
+    || error.name === 'MongoNetworkError'
+    || (error.message && error.message.includes('buffering timed out'))
+  ) {
+    console.warn('[TrackHire] Database offline — returning fallback response');
+    if (req.method === 'GET') {
+      return res.json(req.path.endsWith('s') || req.path.endsWith('s/') ? [] : {});
+    }
+    return res.status(503).json({
+      success: false,
+      message: 'Service temporarily unavailable (database offline)',
+      errors: [],
+    });
+  }
+
   if (error instanceof ZodError) {
     statusCode = 400;
     message = 'Validation failed';

@@ -1,6 +1,3 @@
-import { Card, Row, Col } from 'react-bootstrap';
-import { Briefcase, Activity, CalendarCheck, CheckCircle2, TrendingUp } from 'lucide-react';
-
 const StatsCards = ({ stats }) => {
   if (!stats) return null;
 
@@ -15,54 +12,50 @@ const StatsCards = ({ stats }) => {
     {
       title: 'Total Applications',
       value: totalApplications,
-      icon: Briefcase,
-      color: 'bg-primary text-white',
+      sublabel: 'All recorded roles',
+      accent: 'text-slate-900 dark:text-slate-50',
     },
     {
       title: 'Active Pipeline',
       value: activeApplications,
-      icon: Activity,
-      color: 'bg-info text-white',
+      sublabel: 'In-progress applications',
+      accent: 'text-blue-700 dark:text-blue-400',
     },
     {
       title: 'Interviews',
       value: statusBreakdown.Interviewing || 0,
-      icon: CalendarCheck,
-      color: 'bg-warning text-dark',
+      sublabel: 'Currently interviewing',
+      accent: 'text-amber-700 dark:text-amber-400',
     },
     {
       title: 'Offers',
       value: statusBreakdown.Offer || 0,
-      icon: CheckCircle2,
-      color: 'bg-success text-white',
+      sublabel: 'Received offers',
+      accent: 'text-emerald-700 dark:text-emerald-400',
     },
     {
       title: 'Response Rate',
       value: `${responseRate}%`,
-      icon: TrendingUp,
-      color: 'bg-secondary text-white',
+      sublabel: 'Progressed beyond applied',
+      accent: 'text-slate-900 dark:text-slate-50',
     },
   ];
 
   return (
-    <Row className="g-3 mb-4">
-      {cards.map((card, idx) => {
-        const IconComponent = card.icon;
-        return (
-          <Col key={idx} xs={12} sm={6} md={4} lg={2.4}>
-            <Card className={`h-100 ${card.color}`}>
-              <Card.Body className="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 className="card-subtitle mb-2 opacity-75">{card.title}</h6>
-                  <h3 className="card-title mb-0 fw-bold">{card.value}</h3>
-                </div>
-                <IconComponent size={28} className="opacity-75" />
-              </Card.Body>
-            </Card>
-          </Col>
-        );
-      })}
-    </Row>
+    <section aria-label="Pipeline key metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      {cards.map((card) => (
+        <div
+          key={card.title}
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between transition-colors"
+        >
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{card.title}</p>
+          <p className={`mt-2 text-3xl font-bold font-mono tabular-nums tracking-tight ${card.accent}`}>
+            {card.value}
+          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 truncate">{card.sublabel}</p>
+        </div>
+      ))}
+    </section>
   );
 };
 

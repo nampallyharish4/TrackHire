@@ -1,8 +1,16 @@
 import axios from 'axios';
 
-// Create Axios instance with base URL from environment variable
+const resolveBaseUrl = () => {
+  const configured = (import.meta.env.VITE_API_URL || '').trim();
+  if (!configured || /^https?:\/\/(localhost|127\.0\.0\.1):5000(\/api)?\/?$/i.test(configured)) {
+    return '';
+  }
+  return configured.replace(/\/api\/?$/i, '');
+};
+
+// Create Axios instance with same-origin fallback
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: resolveBaseUrl(),
 });
 
 // Request interceptor: attach Authorization token from localStorage

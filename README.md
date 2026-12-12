@@ -1,184 +1,193 @@
-# TrackHire — Full-Stack Job Application Tracker & Career Pipeline
+# TrackHire — Job & Internship Application Tracker
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D18.0.0-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-19.0-blue.svg)](https://react.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC.svg)](https://tailwindcss.com/)
-[![Express](https://img.shields.io/badge/Express-5.1-lightgrey.svg)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-8.x-47A248.svg)](https://www.mongodb.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-green.svg)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
+[![Express](https://img.shields.io/badge/Express-5-lightgrey.svg)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8-47A248.svg)](https://www.mongodb.com/)
 
 ---
 
 ## 1. Project Name & Description
 
-**TrackHire** is a modern, full-stack MERN (MongoDB, Express, React, Node.js) career pipeline and job application tracking platform designed for job seekers who want complete clarity, velocity, and statistical insight over their job search.
+**TrackHire** is a full-stack MERN (MongoDB, Express.js, React, Node.js) job and internship application tracking platform built to give job seekers structured visibility over their entire recruiting pipeline.
 
 ### The Practical Problem Solved
-Modern job hunting involves managing dozens—sometimes hundreds—of concurrent applications across multiple job boards, companies, interview rounds, and statuses. Job seekers often rely on scattered spreadsheets, Apple Notes, or memory, leading to missed follow-up deadlines, forgotten status updates, and zero visibility into response rates or pipeline bottlenecks. 
+During an active internship or full-time job search, applicants routinely juggle dozens of applications across company career portals, LinkedIn, referrals, and campus boards. Tracking these in ad-hoc spreadsheets leads to missed recruiter follow-ups, lost status transition history, and no clear sense of response rates or stage bottlenecks.
 
-**TrackHire** solves this by centralizing the entire application lifecycle into a high-performance, secure dashboard. It automatically tracks status history transitions, surfaces overdue and upcoming follow-ups, computes real-time analytics (such as active pipeline volume and response rates), and provides lightning-fast search, filtering, and pagination.
+**TrackHire** replaces scattered spreadsheets with a private, authenticated workspace that enforces structured stage transitions, records an automatic timestamped `statusHistory` audit trail, flags overdue and upcoming follow-ups, and computes real-time pipeline analytics.
 
 ---
 
 ## 2. Features & Functionality
 
-### 🔐 Authentication & Security
-- **Secure Registration & Login**: Password hashing using `bcryptjs` (10 salt rounds) and stateless JWT authentication (`jsonwebtoken`) with configurable expiration (default 7 days).
-- **Protected Routes**: React router wrappers (`ProtectedRoute`) and backend middleware (`authMiddleware`) verifying user identity on every protected request.
-- **Data Isolation**: Multi-tenant data scoping ensures users can only access and modify their own job applications.
+### Authentication & Security
+- **JWT Registration & Login**: Passwords are salted and hashed server-side with `bcryptjs` (10 rounds); stateless JWTs (`jsonwebtoken`) secure all protected routes.
+- **Persistent Sessions**: `AuthContext` validates tokens on page load via `GET /api/auth/me` and clears expired credentials cleanly on `401` responses.
+- **Strict User Isolation**: Every application read, update, and deletion scopes queries by both `_id` and `req.user.id`, returning `404` for cross-user access attempts.
 
-### 📋 Application Management
-- **Full CRUD Capabilities**: Create, read, update, and delete job applications with comprehensive metadata.
-- **Status Pipeline**: Manage applications across 6 distinct stages: `Saved`, `Applied`, `Assessment`, `Interviewing`, `Offer`, and `Rejected`.
-- **Automatic Status History Tracking**: Automatically records a timestamped audit trail (`statusHistory`) every time an application changes status, complete with custom status notes.
-- **Advanced Filtering & Search**: Instant debounced search (350ms) across company names and job roles, combined with filters for status, job type (`Full-Time`, `Part-Time`, `Contract`, `Internship`), and work mode (`Remote`, `Hybrid`, `Onsite`).
-- **Inline Quick Status Updates**: Update an application's stage directly from the data table with instant optimistic UI updates and toast notifications.
-- **Detailed Offcanvas Drawer**: View full application details, job URLs, salary ranges, and complete vertical status history timelines.
+### Application Management
+- **Full CRUD Lifecycle**: Create, view, edit, and delete applications with complete metadata (`company`, `role`, `jobType`, `workMode`, `location`, `status`, `appliedDate`, `followUpDate`, `salaryRange`, `source`, `jobUrl`, `resumeVersion`, and `notes`).
+- **6-Stage Pipeline**: `Saved`, `Applied`, `Assessment`, `Interviewing`, `Offer`, and `Rejected`.
+- **Automatic Status History Timeline**: Automatically creates an initial entry on creation and appends timestamped entries (with optional custom status notes) only when the status actually changes—editing notes or metadata never creates duplicate history entries.
+- **Debounced Search, Filtering & Sorting**: 350ms debounced search across company and role (escaped against regex injection), filters for status, job type, and work mode, sorting by applied date, follow-up date, or recent updates, plus server-driven pagination.
+- **Inline Quick Status Updates**: Change any row's pipeline stage directly from the Applications view with instant toast feedback.
+- **Slide-Over Detail Drawer**: Inspect full role metadata, clickable validated external job URLs, notes, and the chronological vertical `statusHistory` timeline.
 
-### 📊 Analytics & Follow-Ups
-- **Real-Time KPI Cards**: Total applications, active pipeline count, interviews secured, offers received, and overall response rate.
-- **Interactive Status Breakdown Chart**: Responsive bar chart powered by Recharts visualizing distribution across all pipeline stages.
-- **Smart Follow-Up Panel**: Automatically categorizes follow-ups into **Overdue** (red/amber alerts for active applications past their follow-up date) and **Upcoming** (next 3 days).
+### Analytics & Follow-Ups
+- **5 Pipeline KPI Cards**: Total Applications, Active Pipeline (`Applied + Assessment + Interviewing`), Interviews, Offers, and zero-safe Response Rate (%).
+- **Interactive Status Distribution Chart**: Responsive Recharts bar chart visualizing counts across all 6 pipeline stages.
+- **Smart Follow-Up Alerts**: Separately surfaces **Overdue** follow-ups (highlighted in red for active roles past their due date) and **Upcoming (Next 3 Days)** follow-ups with one-click detail inspection.
 
-### 🛡️ Validation & Error Handling
-- **Robust Zod Validation**: Strict schema validation on both client and server for request bodies and query parameters.
-- **Centralized Error Middleware**: Standardized error responses (`{ success: false, message, errors }`) capturing Zod validation errors (400), CastErrors (400), duplicate keys (409), and JWT auth failures (401).
+### Experience & Accessibility
+- **Light & Dark Mode Theme Toggle**: Accessible navbar switch (`role="switch"`) powered by Tailwind `darkMode: 'class'`, persisted in `localStorage` with system-preference detection and zero flash on reload across all pages, charts, modals, and drawers.
+
+### Validation & Error Handling
+- **Shared Zod Request Validation**: Validates registration, login, create, and update payloads with clear per-field errors and safe optional field clearing (`followUpDate`, `jobUrl`).
+- **Centralized Express Error Middleware**: Standardized `{ success: false, message, errors }` responses for `AppError`, `ZodError` (`400`), invalid MongoDB ObjectIds / `CastError` (`400`), duplicate keys (`409`), JWT failures (`401`), and production-safe `500` fallbacks.
 
 ---
 
 ## 3. Technologies Used
 
-| Layer | Technology | Purpose |
+| Layer | Technologies | Purpose |
 | :--- | :--- | :--- |
-| **Frontend** | React 19 / Vite | UI library and lightning-fast build tool |
-| | Tailwind CSS | Utility-first styling and responsive design |
-| | Lucide React | Modern, consistent icon library |
-| | Recharts | Responsive data visualization and charts |
-| | React Router DOM | Client-side routing and protected views |
-| | Axios | HTTP client with request/response interceptors |
-| **Backend** | Node.js & Express 5 | REST API server and routing |
-| | Mongoose | ODM for MongoDB schema modeling and aggregation |
-| | Zod | Runtime schema validation for requests and models |
-| | JWT & bcryptjs | Stateless authentication and password security |
-| **Database** | MongoDB | Document database for users and applications |
-| **Testing** | Jest & Supertest | Automated unit and integration test suites |
-| **Dev Tools** | Nodemon & Concurrently | Hot-reloading and concurrent script execution |
+| **Frontend** | React 19, Vite 7, React Router DOM 7 | Component UI, build tooling, protected client routing |
+| | Tailwind CSS 3.4, Lucide React | Utility-first responsive design and icons |
+| | Recharts 3, Axios, React Hot Toast | Pipeline charts, HTTP interceptors, user notifications |
+| **Backend** | Node.js (v20+), Express 5 | Layered REST API (`routes -> validators -> controllers -> services -> models`) |
+| | Mongoose 8, Zod 4 | MongoDB ODM, compound indexes, aggregation, schema validation |
+| | `bcryptjs`, `jsonwebtoken`, `helmet`, `cors`, `morgan` | Password hashing, JWT auth, security headers, logging |
+| **Database** | MongoDB (with automatic in-memory fallback when `MONGO_URI` is unset) | Persistent document storage for `users` and `applications` |
+| **Testing** | Jest 30, Supertest 7, `node:test` | Automated API integration tests and pure logic unit tests |
+| **Dev Tools** | Nodemon, npm Workspaces | Hot-reload backend dev workflow and unified root scripts |
 
 ---
 
 ## 4. Application Architecture
 
 ### ASCII Architecture Diagram
-```
-┌────────────────────────────────────────────────────────┐
-│                        Browser                         │
-│       React 19 + Vite SPA (Tailwind CSS, Recharts)     │
-└───────────────────────────┬────────────────────────────┘
-                            │ HTTP / REST (Axios + Bearer Token)
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│                      Express API                       │
-│      Node.js Server (Helmet, CORS, Morgan, Zod)        │
-├──────────────────────────┬─────────────────────────────┤
-│  Auth Routes & Service   │   Application Routes & CRUD │
-│  (JWT Sign / Verify)     │   (Aggregation & History)   │
-└──────────────────────────┬─────────────────────────────┘
-                            │ Mongoose ODM
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│                        MongoDB                         │
-│           Collections: users, applications             │
-└────────────────────────────────────────────────────────┘
+```text
+┌──────────────────────────────────────────────────────────┐
+│                     Browser (SPA)                        │
+│     React 19 + Vite + Tailwind CSS + Recharts + Axios    │
+└────────────────────────────┬─────────────────────────────┘
+                             │ REST / JSON (Bearer JWT)
+                             ▼
+┌──────────────────────────────────────────────────────────┐
+│                  Express 5 API Server                    │
+│        Helmet · CORS · Morgan · Zod · Auth JWT           │
+├────────────────────────────┬─────────────────────────────┤
+│    /api/auth               │    /api/applications        │
+│    auth.controller         │    application.controller   │
+│    auth.service            │    application.service      │
+└────────────────────────────┬─────────────────────────────┘
+                             │ Mongoose ODM (or memory fallback)
+                             ▼
+┌──────────────────────────────────────────────────────────┐
+│                        MongoDB                           │
+│            Collections: users, applications              │
+│   Indexes: (user, status, appliedDate), (user, followUp) │
+└──────────────────────────────────────────────────────────┘
 ```
 
 ### Project Folder Structure
-```
-E:\Job Application Tracker\
+```text
+trackhire/
 ├── client/
 │   ├── src/
-│   │   ├── api/          # Axios instance & API wrapper modules
-│   │   ├── components/   # Navbar, StatsCards, FollowUpPanel, Modals, Drawer
-│   │   ├── context/      # AuthContext state management
-│   │   ├── hooks/        # Custom hooks (useDebounce)
-│   │   ├── pages/        # LoginPage, RegisterPage, DashboardPage, ApplicationsPage
-│   │   ├── utils/        # Status configuration & formatters
-│   │   ├── App.jsx       # Root router component
-│   │   └── main.jsx      # Application entry point
+│   │   ├── api/                 # axios.js, auth.api.js, applications.api.js
+│   │   ├── components/          # Navbar, ProtectedRoute, StatsCards, StatusChart,
+│   │   │                        # FollowUpPanel, ApplicationModal,
+│   │   │                        # ApplicationDetailDrawer, ConfirmDeleteModal
+│   │   ├── context/             # AuthContext.jsx, ThemeContext.jsx
+│   │   ├── hooks/               # useDebounce.js
+│   │   ├── pages/               # LoginPage, RegisterPage, DashboardPage, ApplicationsPage
+│   │   ├── utils/               # statusConfig.js, theme.js, theme.test.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── .env.example
 │   ├── index.html
 │   ├── package.json
 │   └── tailwind.config.js
 ├── server/
 │   ├── src/
-│   │   ├── controllers/  # Auth and application route controllers
-│   │   ├── middleware/   # Auth, error handling, and Zod validation middleware
-│   │   ├── models/       # Mongoose schemas (User, Application)
-│   │   ├── routes/       # Express route definitions
-│   │   ├── services/     # Business logic and MongoDB aggregation
-│   │   ├── utils/        # Custom AppError utility
-│   │   ├── app.js        # Express application configuration
-│   │   └── server.js     # Server entry point & DB connection
-│   ├── test/             # Jest & Supertest automated test suites
-│   ├── package.json
-│   └── .env.example
+│   │   ├── config/              # db.js, jwt.js, memoryStore.js, memoryStore.test.js
+│   │   ├── controllers/         # auth.controller.js, application.controller.js
+│   │   ├── middleware/          # auth.middleware.js, error.middleware.js, validate.middleware.js
+│   │   ├── models/              # User.model.js, Application.model.js
+│   │   ├── routes/              # auth.routes.js, application.routes.js
+│   │   ├── services/            # auth.service.js, application.service.js
+│   │   ├── utils/               # AppError.js, asyncHandler.js
+│   │   ├── validators/          # auth.validator.js, application.validator.js
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/                   # setup.js, health.test.js, auth.test.js, applications.test.js
+│   ├── .env.example
+│   └── package.json
+├── docs/                        # dashboard.png, dashboard-dark.png, applications.png, modal.png, timeline.png
+├── package.json
 └── README.md
 ```
 
-### REST API Endpoints Summary Table
+### REST API Endpoints Summary
 
-| Method | Endpoint | Description | Protected |
+| Method | Endpoint | Description | Auth |
 | :--- | :--- | :--- | :--- |
-| **POST** | `/api/auth/register` | Register a new user account | No |
-| **POST** | `/api/auth/login` | Authenticate user and return JWT | No |
-| **GET** | `/api/auth/me` | Retrieve current authenticated user profile | Yes |
-| **POST** | `/api/applications` | Create a new job application | Yes |
-| **GET** | `/api/applications` | List applications (supports search, filters, pagination, sort) | Yes |
-| **GET** | `/api/applications/stats` | Get aggregate pipeline metrics and follow-up analytics | Yes |
-| **GET** | `/api/applications/:id` | Get single application by ID | Yes |
-| **PATCH** | `/api/applications/:id` | Update application and auto-track status history | Yes |
-| **DELETE** | `/api/applications/:id` | Delete an application | Yes |
-| **GET** | `/api/health` | API health check endpoint | No |
+| `GET` | `/api/health` | Service health check | Public |
+| `POST` | `/api/auth/register` | Register account and issue JWT | Public |
+| `POST` | `/api/auth/login` | Authenticate user and issue JWT | Public |
+| `GET` | `/api/auth/me` | Retrieve current user profile | Bearer JWT |
+| `POST` | `/api/applications` | Create application with initial `statusHistory` | Bearer JWT |
+| `GET` | `/api/applications` | List applications (search, filter, sort, pagination) | Bearer JWT |
+| `GET` | `/api/applications/stats` | Pipeline KPIs, status breakdown, overdue/upcoming follow-ups | Bearer JWT |
+| `GET` | `/api/applications/:id` | Retrieve single application owned by user | Bearer JWT |
+| `PATCH` | `/api/applications/:id` | Update fields and append `statusHistory` on status change | Bearer JWT |
+| `DELETE` | `/api/applications/:id` | Delete application owned by user | Bearer JWT |
 
 ---
 
 ## 5. Setup & Installation Instructions
 
 ### Prerequisites
-- **Node.js** (v18.0.0 or higher) installed on your machine.
-- **MongoDB** running locally (`mongodb://127.0.0.1:27017`) or a connection URI to a MongoDB Atlas cluster.
+- **Node.js** v20+ and **npm**
+- **MongoDB** (local MongoDB Community Server or MongoDB Atlas cluster URI)
 
-### Step 1: Clone or Open the Repository
+### Step 1: Clone the Repository
 ```bash
-cd "E:\Job Application Tracker"
+git clone <your-repo-url>
+cd trackhire
 ```
 
-### Step 2: Install Server Dependencies
+### Step 2: Install Dependencies
+From the project root (installs both `client/` and `server/` workspaces):
 ```bash
-cd server
 npm install
 ```
+*(Or install independently in `server/` and `client/` with `npm install`.)*
 
-### Step 3: Configure Server Environment Variables
-Copy `.env.example` to `.env` in the `server/` directory:
+### Step 3: Configure Environment Variables
+Copy the example environment files and populate your values:
 ```bash
-cp .env.example .env
+cp server/.env.example server/.env
+cp client/.env.example client/.env
 ```
-Ensure your `server/.env` contains:
+
+`server/.env`:
 ```env
+NODE_ENV=production
 PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/trackhire
+MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/trackhire
 MONGO_URI_TEST=mongodb://127.0.0.1:27017/trackhire_test
-JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_SECRET=replace-with-a-strong-64-char-random-secret
 JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=https://your-frontend-domain.com
+REQUIRE_DB=true
+REQUIRE_JWT_SECRET=true
 ```
 
-### Step 4: Install Client Dependencies
-```bash
-cd ../client
-npm install
-```
-
-Create a `.env` file inside `client/`:
+`client/.env`:
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
@@ -187,91 +196,106 @@ VITE_API_URL=http://localhost:5000/api
 
 ## 6. Instructions to Run the Application
 
-### 1. Start the Backend Development Server
-From the `server/` directory:
+### Option A — Single-Process Production Build (Root)
+Builds the React frontend into `client/dist` and serves both the SPA and REST API from Express:
 ```bash
+npm run build
+npm start
+```
+*(Or `npm run dev` to build and start in one command.)*
+
+### Option B — Separate Dev Servers (Recommended for Local Development)
+Start the Express API (`http://localhost:5000`):
+```bash
+cd server
 npm run dev
 ```
-*(Runs with `nodemon` on `http://localhost:5000`)*
-
-### 2. Start the Frontend Vite Development Server
-From the `client/` directory:
+Start the Vite frontend (`http://localhost:5173`):
 ```bash
+cd client
 npm run dev
 ```
-*(Runs Vite on `http://localhost:5173`)*
 
-### 3. Run Automated Tests
-From the `server/` directory:
+### Production Deployment Checklist (Render / Railway / Cloud Run / VPS)
+1. Provision a **MongoDB Atlas** cluster and allow your hosting provider's outbound IPs.
+2. Configure environment variables (`NODE_ENV=production`, `PORT`, `MONGO_URI`, a strong `JWT_SECRET`, `CLIENT_URL`, `REQUIRE_DB=true`, `REQUIRE_JWT_SECRET=true`).
+3. Set Build Command to `npm install && npm run build` and Start Command to `npm start`.
+4. Point platform health checks to `GET /api/health` (returns HTTP `200` with database connectivity status).
+
+### Run Automated Tests
 ```bash
+cd server
 npm test
 ```
-*(Runs Jest integration and unit test suites)*
 
 ---
 
 ## 7. Screenshots / Short Demonstration
 
-### UI Previews & Documentation Placeholders
-> *The following screenshots illustrate the core views of TrackHire when running locally.*
+### Dashboard Overview (Light & Dark Mode)
+![TrackHire Dashboard](./docs/dashboard.png)
 
-- **Dashboard Overview**: `docs/dashboard.png` *(KPI metric cards, status breakdown bar chart, and upcoming follow-ups panel)*
-- **Applications Management**: `docs/applications.png` *(Full responsive table with search bar, filter dropdowns, sorting, and pagination)*
-- **Add / Edit Application Modal**: `docs/modal.png` *(Comprehensive form capturing all 21 application fields with inline validation)*
-- **Status History Timeline Drawer**: `docs/timeline.png` *(Offcanvas drawer showing job details and vertical audit trail of status transitions)*
+![TrackHire Dark Mode Dashboard](./docs/dashboard-dark.png)
 
-### Demo Video / Live Link
-- **Live Application**: Hosted locally on `http://localhost:5173` connected to Express API on `http://localhost:5000`.
-- **Demo Walkthrough**: *(Link to screen recording / Loom walkthrough demonstrating user registration, application CRUD, real-time analytics aggregation, and inline status updates)*
+### Applications Management
+![TrackHire Applications Management](./docs/applications.png)
+
+### Add / Edit Application Modal
+![TrackHire Add Application Modal](./docs/modal.png)
+
+### Status History Timeline Drawer
+![TrackHire Status Timeline Drawer](./docs/timeline.png)
+
+### Live Deployment / Walkthrough
+- **Getting Started**: Register a new account via `/register` to open a clean personal workspace (no pre-seeded demo credentials in production).
+- **Walkthrough Video**: _Add your Loom / YouTube unlisted walkthrough link here before submission._
 
 ---
 
 ## 8. AI Development Experience — Using Code0 VS Code Extension
 
-Throughout the creation of TrackHire, **Code0** (powered by Claude inside VS Code) acted as an advanced engineering copilot, assisting in architecting, developing, refactoring, and testing the system. Below is a structured breakdown of 5 key development activities.
+TrackHire was built incrementally using **Code0** across schema design, backend analytics, modular React UI components, edge-case refactoring, and automated API testing. Every AI-generated module was reviewed, tested, and adjusted independently before committing.
 
 ### 1. Schema & Zod Validation Layer
-- **How Code0 Helped**: Designed robust Mongoose schemas (`User` and `Application`) with compound indexes for optimal querying performance (`{ user: 1, status: 1, appliedDate: -1 }`), and built reusable Zod validation schemas for registration, login, and application payloads.
-- **What I Independently Verified / Modified**: Verified that `jobUrl` validation correctly handled empty string inputs as optional without triggering URL regex failure, and ensured that `statusHistory` subdocuments automatically initialize upon application creation.
-- **Final Outcome**: A type-safe validation and database model layer that rejects malformed payloads with descriptive 400 validation errors before database execution.
+- **How Code0 Helped**: Generated the Mongoose `User` and `Application` models with compound indexes (`{ user: 1, status: 1, appliedDate: -1 }` and `{ user: 1, followUpDate: 1 }`), along with initial Zod request validation schemas and middleware.
+- **What I Independently Verified / Modified**: Found that `z.date()` rejected JSON ISO date strings sent from HTML `<input type="date">` fields and that `PATCH` requests clearing `followUpDate` or `jobUrl` with `""` failed validation or failed to unset existing values. Added safe date preprocessing (`clearableDateSchema`), normalized `jobType`/`workMode` casing, and verified `passwordHash` used `select: false`.
+- **Final Outcome**: Consistent `400` field-level validation responses for malformed payloads while cleanly supporting optional URLs and clearing dates on edits.
 
 ### 2. MongoDB Analytics Aggregation
-- **How Code0 Helped**: Architected the complex MongoDB aggregation pipeline for `GET /api/applications/stats`, computing status distribution counts across all 6 pipeline stages, active pipeline volume, response rates, and date-range-filtered overdue/upcoming follow-ups.
-- **What I Independently Verified / Modified**: Verified date calculations for `todayStart` (midnight) and `threeDaysFromNow` to ensure timezone-safe query accuracy, and ensured statuses with zero counts were properly initialized in the response object.
-- **Final Outcome**: An instant, high-performance analytics endpoint powering real-time KPI metrics and charts on the dashboard.
+- **How Code0 Helped**: Scaffolded `GET /api/applications/stats` with `$match`/`$group` status aggregation, active pipeline counting, response rate math, and follow-up date range queries.
+- **What I Independently Verified / Modified**: Caught a response-rate scaling bug (`0.8` instead of `80%`), verified division-by-zero protection when `nonSavedApplications === 0`, updated `followUps.overdue` to return the full sorted list of overdue application items rather than only a raw count, and verified `/stats` is mounted before `/:id`.
+- **Final Outcome**: Accurate KPI metrics, 6-stage breakdown counts defaulting missing stages to `0`, and rich Overdue + Upcoming follow-up alerts.
 
 ### 3. Dashboard & Modal React Components
-- **How Code0 Helped**: Scaffolded modular React components including `StatsCards`, `StatusChart` (using Recharts), `FollowUpPanel`, and the comprehensive `ApplicationModal` form handling both creation and editing modes.
-- **What I Independently Verified / Modified**: Integrated custom debounce hooks (350ms) into the search input to prevent API request flooding during rapid typing, and wired Axios interceptors for automatic Bearer token injection and 401 redirect handling.
-- **Final Outcome**: A responsive, polished, and intuitive user interface built with Tailwind CSS and Lucide icons providing seamless state synchronization.
+- **How Code0 Helped**: Generated the initial Dashboard layout, Recharts `StatusChart`, `FollowUpPanel`, `ApplicationModal`, `ApplicationDetailDrawer`, and debounced search/filter controls.
+- **What I Independently Verified / Modified**: Removed mixed Bootstrap remnants in favor of pure Tailwind CSS, fixed broken relative imports and duplicate `BrowserRouter` nesting, added conditional `statusNote` input when changing status during edits, added a responsive stacked mobile list so action controls never clip on 390px screens, and verified `jobUrl` links enforce `http://` / `https://` schemes.
+- **Final Outcome**: Clean, accessible, responsive Tailwind UI with loading skeletons, retryable error states, empty states, and live status timelines.
 
 ### 4. Refactoring & Debugging
-- **How Code0 Helped**: Identified and resolved route ordering conflicts (ensuring `/api/applications/stats` was defined before `/:id` parameters to prevent routing collisions), fixed controller/service parameter binding (`req.user.userId`), and standardized error handling middleware.
-- **What I Independently Verified / Modified**: Tested edge cases such as invalid MongoDB ObjectIds throwing proper 400 CastErrors instead of 500 server crashes, and verified optional field clearing behavior on PATCH requests.
-- **Final Outcome**: A bulletproof backend architecture with centralized error handling and clean separation of concerns across models, validators, services, and controllers.
+- **How Code0 Helped**: Helped audit controllers and middleware to standardize `asyncHandler` usage and centralize error formatting across `AppError`, `ZodError`, `CastError`, duplicate keys, and JWT errors.
+- **What I Independently Verified / Modified**: Verified `updateApplication` persisted the appended `statusHistory` array instead of dropping it during updates, added explicit 24-character ObjectId validation so invalid IDs always return `400`, enforced a `sortBy` allowlist (`appliedDate`, `followUpDate`, `updatedAt`), and moved JWT signing secret lookup into a shared module without hardcoded secret literals.
+- **Final Outcome**: Clean layered backend separation (`routes -> validators -> controllers -> services -> models`) with predictable HTTP status codes across edge cases.
 
 ### 5. Automated API Testing
-- **How Code0 Helped**: Set up the testing infrastructure using Jest and Supertest, creating test setup utilities and test suites covering authentication, CRUD operations, status history appending, and user isolation.
-- **What I Independently Verified / Modified**: Ran test suites locally (`npm test`), verified database cleanup between test runs, and confirmed test assertions for status codes (201, 200, 401, 409).
-- **Final Outcome**: A reliable automated test suite ensuring high code quality and regression prevention.
+- **How Code0 Helped**: Created Jest and Supertest test scaffolding covering health, authentication, and applications endpoints.
+- **What I Independently Verified / Modified**: Replaced a broken test setup referencing an uninstalled memory-server package with a clean `tests/setup.js` supporting `MONGO_URI_TEST` (with automatic `afterEach` collection cleanup and `afterAll` connection teardown) as well as isolated in-memory testing. Added explicit assertions for duplicate email (`409`), wrong password (`401`), invalid ObjectId (`400`), cross-user isolation (`404`), non-duplicating `statusHistory` on note edits, and empty-account stats (`responseRate: 0`).
+- **Final Outcome**: All 3 Jest test suites (14 integration tests) and 7 `node:test` unit tests pass reliably with zero open-handle warnings.
 
 ---
 
 ## 9. Testing Summary & Known Limitations
 
 ### Testing Summary
-- **Automated Testing**: Jest and Supertest test suites covering server health checks, user registration, authentication login, token validation (`/api/auth/me`), and application CRUD workflows.
-- **Manual End-to-End Testing**: Fully tested registration and login flows, creating applications with rich metadata, filtering and pagination across large datasets, inline quick status updates with automatic `statusHistory` logging, and viewing real-time analytics on the dashboard.
+- **Automated Integration Tests (`cd server && npm test`)**: 14 Jest + Supertest tests across `health.test.js`, `auth.test.js`, and `applications.test.js` covering registration (`201`, `409`, `400`), login (`200`, `401`), `/me` (`200`, `401`), CRUD, search/filter/pagination, conditional `statusHistory` updates, clearing optional fields, user isolation (`404`), invalid ObjectIds (`400`), and stats/follow-up analytics.
+- **Automated Unit Tests**: 7 `node:test` unit tests across `server/src/config/memoryStore.test.js` and `client/src/utils/theme.test.js` verifying clean empty startup, stats calculation, filtering/pagination, Zod normalization, and theme persistence/toggling.
+- **Browser End-to-End Verification**: Verified Login, Register, light & dark mode toggling and persistence across reload, empty & populated Dashboard, Recharts rendering, Overdue + Upcoming Follow-Up alerts, Applications search/filter/sort, inline status change, Add/Edit modal, Detail Drawer status timeline, Delete confirmation, and 390px mobile layout with zero console errors.
 
 ### Known Limitations & Intentional Scope Limits
-1. **No Gmail / LinkedIn Auto-Scraping**: TrackHire is designed for manual and API-driven entry; automated email scraping or browser extension DOM scraping is outside the MVP scope.
-2. **No Automated Email Reminders**: Follow-up tracking is displayed visually in-app via the smart dashboard panel rather than sending automated push emails or SMS notifications.
-3. **No PDF Resume File Uploads**: Resume versions are tracked as string identifiers (e.g., `"Software Engineer Resume v2.pdf"`) rather than hosting binary file uploads on cloud storage buckets like AWS S3.
+1. **No Gmail / Job Board Auto-Scraping**: Applications are logged manually or via the REST API; email parsing and browser-extension scraping are intentionally out of scope.
+2. **No Automated Email / Push Reminders**: Follow-up reminders are surfaced visually inside the Dashboard Follow-Up Alerts panel rather than via SMTP/cron email delivery.
+3. **No Binary PDF Resume Uploads**: Resume versions are tracked as clean version labels (e.g., `v2.4-frontend`) rather than uploading binary PDFs to external object storage.
 
 ---
 
 ## License
-Distributed under the MIT License. See `LICENSE` for more information.
-
-Co-Authored-By: Claude Code <noreply@anthropic.com>
-Co-Authored-By: Code-Zero <codezero@frigga.cloud>
+Distributed under the MIT License. See [LICENSE](./LICENSE) for details.

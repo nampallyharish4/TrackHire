@@ -1,0 +1,16 @@
+{
+  "name": "trackhire",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run build:frontend && node server/src/server.js",
+    "start": "node server/src/server.js",
+    "build": "npm run build:frontend",
+    "build:frontend": "npm --prefix client run build",
+    "lint": "npm --prefix client run build"
+  }
+}

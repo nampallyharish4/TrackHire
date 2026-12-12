@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authApi } from '../api/auth.api';
-import { applicationsApi } from '../api/applications.api';
 
 // AuthContext with default values
 const AuthContext = createContext({
@@ -87,7 +86,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={user: user, token: token, loading: loading, login, register, logout}
+      value={{ user, token, loading, login, register, logout }}
     >
       {children}
     </AuthContext.Provider>

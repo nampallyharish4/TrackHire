@@ -1,55 +1,157 @@
-import { Card, Badge, Button, ListGroup } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Calendar } from 'lucide-react';
+import { AlertTriangle, Calendar, ArrowRight } from 'lucide-react';
+import { STATUS_CONFIG, formatDate } from '../utils/statusConfig';
 
-const FollowUpPanel = ({ stats }) => {
+const FollowUpPanel = ({ stats, onViewApplication }) => {
   const navigate = useNavigate();
 
   if (!stats || !stats.followUps) return null;
 
-  const { overdue = 0, upcoming = [] } = stats.followUps;
+  const overdueList = Array.isArray(stats.followUps.overdue) ? stats.followUps.overdue : [];
+  const upcomingList = Array.isArray(stats.followUps.upcoming) ? stats.followUps.upcoming : [];
+
+  const handleInspect = (item) => {
+    if (onViewApplication) {
+      onViewApplication(item._id);
+    } else {
+      navigate('/applications');
+    }
+  };
 
   return (
-    <Card className="mb-4">
-      <Card.Header className="bg-white fw-bold d-flex justify-content-between align-items-center">
-        <span>Follow-Up Reminders</span>
-        {overdue > 0 && (
-          <Badge bg="danger" className="d-flex align-items-center gap-1">
-            <AlertCircle size={14} /> {overdue} Overdue
-          </Badge>
-        )}
-      </Card.Header>
-      <Card.Body>
-        {upcoming.length === 0 ? (
-          <p className="text-muted mb-0">No upcoming follow-ups for the next 3 days.</p>
-        ) : (
-          <ListGroup variant="flush">
-            {upcoming.map((item) => (
-              <ListGroup.Item
-                key={item._id}
-                className="d-flex justify-content-between align-items-center px-0 py-2"
-              >
-                <div>
-                  <div className="fw-bold">{item.role} at {item.company}</div>
-                  <div className="text-muted small d-flex align-items-center gap-1">
-                    <Calendar size={12} />
-                    {new Date(item.followUpDate).toLocaleDateString()}
-                    <Badge bg="secondary" className="ms-2">{item.status}</Badge>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline-primary"
-                  onClick={() => navigate('/applications')}
-                >
-                  View
-                </Button>
-              </ListGroup.Item>
-            ))}
-          </ListGroup>
-        )}
-      </Card.Body>
-    </Card>
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 h-full flex flex-col transition-colors">
+      <div className="flex items-baseline justify-between gap-4 mb-5">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Follow-Up Alerts
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Overdue items and upcoming reminders (next 3 days)
+          </p>
+        </div>
+        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+          {overdueList.length} overdue · {upcomingList.length} upcoming
+        </span>
+      </div>
+
+      {overdueList.length === 0 && upcomingList.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
+          <Calendar className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-3" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">All caught up</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
+            No overdue or upcoming follow-ups scheduled for the next 3 days.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6 flex-1">
+          {/* Overdue Section */}
+          {overdueList.length > 0 && (
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400 mb-2.5">
+                <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Overdue ({overdueList.length})</span>
+              </div>
+              <ul className="divide-y divide-red-100 dark:divide-red-900/50 border border-red-200 dark:border-red-900/70 bg-red-50/40 dark:bg-red-950/30 rounded-lg">
+                {overdueList.map((item) => (
+                  <li
+                    key={item._id}
+                    className="p-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {item.role}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600 dark:text-slate-400">
+                        <span className="font-medium text-slate-700 dark:text-slate-300">
+                          {item.company}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span
+                          className={
+                            STATUS_CONFIG[item.status]?.textClass ||
+                            'text-slate-600 dark:text-slate-400'
+                          }
+                        >
+                          {item.status}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums text-red-700 dark:text-red-400 font-medium">
+                          Due {formatDate(item.followUpDate)}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleInspect(item)}
+                      aria-label={`View ${item.role} at ${item.company}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/80 rounded-md hover:bg-red-50 dark:hover:bg-red-950/60 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      View
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Upcoming Section */}
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+              <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>Upcoming — Next 3 Days ({upcomingList.length})</span>
+            </div>
+            {upcomingList.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                No upcoming follow-ups in the next 3 days.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+                {upcomingList.map((item) => (
+                  <li
+                    key={item._id}
+                    className="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        {item.role}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-600 dark:text-slate-400">
+                        <span className="font-medium text-slate-700 dark:text-slate-300">
+                          {item.company}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span
+                          className={
+                            STATUS_CONFIG[item.status]?.textClass ||
+                            'text-slate-600 dark:text-slate-400'
+                          }
+                        >
+                          {item.status}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums text-amber-700 dark:text-amber-400">
+                          {formatDate(item.followUpDate)}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleInspect(item)}
+                      aria-label={`View ${item.role} at ${item.company}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                      View
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   );
 };
 
