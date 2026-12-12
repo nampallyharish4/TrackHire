@@ -279,14 +279,14 @@ TrackHire was built incrementally using **Code0** across schema design, backend 
 ### 5. Automated API Testing
 - **How Code0 Helped**: Created Jest and Supertest test scaffolding covering health, authentication, and applications endpoints.
 - **What I Independently Verified / Modified**: Replaced a broken test setup referencing an uninstalled memory-server package with a clean `tests/setup.js` supporting `MONGO_URI_TEST` (with automatic `afterEach` collection cleanup and `afterAll` connection teardown) as well as isolated in-memory testing. Added explicit assertions for duplicate email (`409`), wrong password (`401`), invalid ObjectId (`400`), cross-user isolation (`404`), non-duplicating `statusHistory` on note edits, and empty-account stats (`responseRate: 0`).
-- **Final Outcome**: All 3 Jest test suites (16 integration tests) and 7 `node:test` unit tests pass reliably with zero open-handle warnings.
+- **Final Outcome**: All 3 Jest test suites (17 integration tests) and 7 `node:test` unit tests pass reliably with zero open-handle warnings.
 
 ---
 
 ## 9. Testing Summary & Known Limitations
 
 ### Testing Summary
-- **Automated Integration Tests (`cd server && npm test`)**: 16 Jest + Supertest tests across `health.test.js`, `auth.test.js`, and `applications.test.js` covering registration (`201`, `409`, `400`), login (`200`, `401`), `/me` (`200`, `401`), CRUD, search/filter/pagination, conditional `statusHistory` updates, clearing optional fields, malformed `jobUrl` and missing required fields (`400`), user isolation (`404`), invalid ObjectIds (`400`), and stats/follow-up analytics.
+- **Automated Integration Tests (`cd server && npm test`)**: 17 Jest + Supertest tests across `health.test.js`, `auth.test.js`, and `applications.test.js` covering registration (`201`, `409`, `400`), login (`200`, `401`), `/me` (`200`, `401`), CRUD, search/filter/pagination, conditional `statusHistory` updates, clearing optional fields, malformed `jobUrl` and missing required fields (`400`), malformed JSON (`400`), unknown routes (`404`), user isolation (`404`), invalid ObjectIds (`400`), and stats/follow-up analytics.
 - **Automated Unit Tests**: 7 `node:test` unit tests across `server/src/config/memoryStore.test.js` and `client/src/utils/theme.test.js` verifying clean empty startup, stats calculation, filtering/pagination, Zod normalization, and theme persistence/toggling.
 - **Browser End-to-End Verification**: Verified Login, Register, light & dark mode toggling and persistence across reload, empty & populated Dashboard, Recharts rendering, Overdue + Upcoming Follow-Up alerts, Applications search/filter/sort, inline status change, Add/Edit modal, Detail Drawer status timeline, Delete confirmation, and 390px mobile layout with zero console errors.
 

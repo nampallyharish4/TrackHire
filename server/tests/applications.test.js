@@ -80,6 +80,19 @@ describe('Applications API (/api/applications)', () => {
       total: 2,
       totalPages: 2,
     });
+
+    const page2Res = await request(app)
+      .get('/api/applications?status=Applied&page=2&limit=1')
+      .set('Authorization', `Bearer ${token}`);
+    expect(page2Res.status).toBe(200);
+    expect(page2Res.body.data.applications).toHaveLength(1);
+    expect(page2Res.body.data.meta.page).toBe(2);
+
+    const normalizedFilterRes = await request(app)
+      .get('/api/applications?workMode=On-site&jobType=full-time')
+      .set('Authorization', `Bearer ${token}`);
+    expect(normalizedFilterRes.status).toBe(200);
+    expect(normalizedFilterRes.body.data.applications).toHaveLength(0);
   });
 
   it('appends statusHistory only when status changes and allows clearing optional fields', async () => {
@@ -247,6 +260,20 @@ describe('Applications API (/api/applications)', () => {
     expect(badUrlRes.status).toBe(400);
     expect(badUrlRes.body.success).toBe(false);
     expect(badUrlRes.body.errors).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: 'jobUrl' })])
+    );
+
+    const noTldUrlRes = await request(app)
+      .post('/api/applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        company: 'Acme',
+        role: 'SWE',
+        jobUrl: 'https://notavalidhost',
+      });
+
+    expect(noTldUrlRes.status).toBe(400);
+    expect(noTldUrlRes.body.errors).toEqual(
       expect.arrayContaining([expect.objectContaining({ field: 'jobUrl' })])
     );
   });

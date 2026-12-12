@@ -41,9 +41,11 @@ const workModeSchema = z.preprocess(
 const statusSchema = z.enum(['Saved', 'Applied', 'Assessment', 'Interviewing', 'Offer', 'Rejected']);
 
 const isValidHttpUrl = (val) => {
+  if (!val || /\s/.test(val)) return false;
   try {
     const parsed = new URL(val);
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname);
+    const validHost = parsed.hostname === 'localhost' || parsed.hostname.includes('.');
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && validHost;
   } catch {
     return false;
   }

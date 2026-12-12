@@ -13,4 +13,17 @@ describe('GET /api/health', () => {
     expect(typeof response.body.environment).toBe('string');
     expect(['connected', 'memory']).toContain(response.body.database);
   });
+
+  it('returns 404 JSON for unknown API routes and 400 for malformed JSON payloads', async () => {
+    const notFoundRes = await request(app).get('/api/unknown-endpoint');
+    expect(notFoundRes.status).toBe(404);
+    expect(notFoundRes.body.success).toBe(false);
+
+    const badJsonRes = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": "broken');
+    expect(badJsonRes.status).toBe(400);
+    expect(badJsonRes.body.success).toBe(false);
+  });
 });
